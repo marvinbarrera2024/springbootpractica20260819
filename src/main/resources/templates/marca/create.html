@@ -1,0 +1,23 @@
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="/layouts/_mainLayout">
+
+<div layout:fragment="content">
+    <h1>Crear nueva marca</h1>
+    <form th:action="@{/marcas/save}" th:object="${marca}" method="post">
+        <div class="form-group mb-3">
+            <label for="nombre">Nombre</label>
+            <input type="text" class="form-control" th:field="*{nombre}" id="nombre" maxlength="100" required>
+            <div class="text-danger" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></div>
+        </div>
+        <div class="form-group mb-3">
+            <label for="paisOrigen">Pais de origen</label>
+            <input type="text" class="form-control" th:field="*{paisOrigen}" id="paisOrigen" maxlength="50">
+            <div class="text-danger" th:if="${#fields.hasErrors('paisOrigen')}" th:errors="*{paisOrigen}"></div>
+        </div>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+        <a th:href="@{/marcas}" class="btn btn-secondary">Regresar</a>
+    </form>
+</div>
+</html>

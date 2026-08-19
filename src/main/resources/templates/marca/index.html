@@ -1,0 +1,51 @@
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="/layouts/_mainLayout">
+
+<div layout:fragment="content">
+    <div th:if="${msg != null}">
+        <script>
+            Swal.fire({title: "Confirmacion", text: '[[${msg}]]', icon: "success"});
+        </script>
+    </div>
+    <div th:if="${error != null}">
+        <script>
+            Swal.fire({title: "Error", text: '[[${error}]]', icon: "error"});
+        </script>
+    </div>
+
+    <h1>Listado de marcas</h1>
+    <a th:href="@{/marcas/create}" class="btn btn-outline-primary">Nueva marca</a>
+    <table class="table table-striped">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Pais de origen</th>
+            <th>Acciones</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="item : ${marcas}">
+            <td th:text="${item.idMarca}"></td>
+            <td th:text="${item.nombre}"></td>
+            <td th:text="${item.paisOrigen}"></td>
+            <td>
+                <a th:href="@{/marcas/details/{id}(id=${item.idMarca})}" class="btn btn-outline-secondary">Detalles</a>
+                <a th:href="@{/marcas/edit/{id}(id=${item.idMarca})}" class="btn btn-outline-info">Editar</a>
+                <a th:href="@{/marcas/remove/{id}(id=${item.idMarca})}" class="btn btn-outline-danger">Eliminar</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <nav aria-label="Paginacion">
+        <ul class="pagination">
+            <li class="page-item" th:each="pageNumber : ${pageNumbers}">
+                <a class="page-link" th:href="@{|/marcas?page=${pageNumber}|}" th:text="${pageNumber}"></a>
+            </li>
+        </ul>
+    </nav>
+</div>
+</html>

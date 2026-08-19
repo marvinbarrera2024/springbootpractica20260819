@@ -1,0 +1,24 @@
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="/layouts/_mainLayout">
+
+<div layout:fragment="content">
+    <h1>Eliminar marca</h1>
+    <h3>Esta seguro que desea eliminar este registro?</h3>
+    <hr>
+    <dl class="row">
+        <dt class="col-sm-2">ID</dt>
+        <dd class="col-sm-10" th:text="${marca.idMarca}"></dd>
+        <dt class="col-sm-2">Nombre</dt>
+        <dd class="col-sm-10" th:text="${marca.nombre}"></dd>
+        <dt class="col-sm-2">Pais de origen</dt>
+        <dd class="col-sm-10" th:text="${marca.paisOrigen}"></dd>
+    </dl>
+    <form th:action="@{/marcas/delete}" method="post">
+        <input type="hidden" name="idMarca" th:value="${marca.idMarca}">
+        <input type="submit" value="Eliminar" class="btn btn-danger">
+        <a th:href="@{/marcas}" class="btn btn-secondary">Regresar</a>
+    </form>
+</div>
+</html>

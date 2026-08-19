@@ -1,0 +1,70 @@
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="/layouts/_mainLayout">
+
+<div layout:fragment="content">
+    <div th:if="${msg != null}">
+        <script>
+            Swal.fire({title: "Confirmacion", text: '[[${msg}]]', icon: "success"});
+        </script>
+    </div>
+    <div th:if="${error != null}">
+        <script>
+            Swal.fire({title: "Error", text: '[[${error}]]', icon: "error"});
+        </script>
+    </div>
+
+    <h1>Listado de productos</h1>
+    <a th:href="@{/productos/create}" class="btn btn-outline-primary">Nuevo producto</a>
+    <form th:action="@{/productos}" method="get" class="row g-2 my-3">
+        <div class="col-md-6">
+            <label for="nombre" class="visually-hidden">Nombre</label>
+            <input type="text" class="form-control" id="nombre" name="nombre" th:value="${nombre}" placeholder="Buscar por nombre">
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-secondary">Buscar</button>
+        </div>
+        <div class="col-auto">
+            <a th:href="@{/productos}" class="btn btn-outline-secondary">Limpiar</a>
+        </div>
+    </form>
+
+    <table class="table table-striped">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Marca</th>
+            <th>Nombre</th>
+            <th>Codigo de barras</th>
+            <th>Precio</th>
+            <th>Stock</th>
+            <th>Acciones</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="item : ${productos}">
+            <td th:text="${item.idProducto}"></td>
+            <td th:text="${item.marca.nombre}"></td>
+            <td th:text="${item.nombre}"></td>
+            <td th:text="${item.codigoBarras}"></td>
+            <td th:text="${item.precio}"></td>
+            <td th:text="${item.stock}"></td>
+            <td>
+                <a th:href="@{/productos/details/{id}(id=${item.idProducto})}" class="btn btn-outline-secondary">Detalles</a>
+                <a th:href="@{/productos/edit/{id}(id=${item.idProducto})}" class="btn btn-outline-info">Editar</a>
+                <a th:href="@{/productos/remove/{id}(id=${item.idProducto})}" class="btn btn-outline-danger">Eliminar</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <nav aria-label="Paginacion">
+        <ul class="pagination">
+            <li class="page-item" th:each="pageNumber : ${pageNumbers}">
+                <a class="page-link" th:href="@{|/productos?page=${pageNumber}&nombre=${nombre}|}" th:text="${pageNumber}"></a>
+            </li>
+        </ul>
+    </nav>
+</div>
+</html>

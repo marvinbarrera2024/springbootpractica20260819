@@ -1,0 +1,26 @@
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="/layouts/_mainLayout">
+
+<div layout:fragment="content">
+    <h1>Detalles del producto</h1>
+    <hr>
+    <dl class="row">
+        <dt class="col-sm-2">ID</dt>
+        <dd class="col-sm-10" th:text="${producto.idProducto}"></dd>
+        <dt class="col-sm-2">Marca</dt>
+        <dd class="col-sm-10" th:text="${producto.marca.nombre}"></dd>
+        <dt class="col-sm-2">Nombre</dt>
+        <dd class="col-sm-10" th:text="${producto.nombre}"></dd>
+        <dt class="col-sm-2">Codigo de barras</dt>
+        <dd class="col-sm-10" th:text="${producto.codigoBarras}"></dd>
+        <dt class="col-sm-2">Precio</dt>
+        <dd class="col-sm-10" th:text="${producto.precio}"></dd>
+        <dt class="col-sm-2">Stock</dt>
+        <dd class="col-sm-10" th:text="${producto.stock}"></dd>
+    </dl>
+    <a th:href="@{/productos/edit/{id}(id=${producto.idProducto})}" class="btn btn-outline-info">Editar</a>
+    <a th:href="@{/productos}" class="btn btn-secondary">Regresar</a>
+</div>
+</html>
