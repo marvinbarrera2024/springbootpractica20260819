@@ -1,0 +1,57 @@
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="/layouts/_mainLayout">
+
+<div layout:fragment="content">
+    <div th:if="${msg != null}">
+        <script>
+            Swal.fire({title: "Confirmacion", text: '[[${msg}]]', icon: "success"});
+        </script>
+    </div>
+    <div th:if="${error != null}">
+        <script>
+            Swal.fire({title: "Error", text: '[[${error}]]', icon: "error"});
+        </script>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Listado de facturas</h1>
+        <a th:href="@{/facturas/create}" class="btn btn-outline-primary">Nueva factura</a>
+    </div>
+
+    <table class="table table-striped">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Número de factura</th>
+            <th>Fecha</th>
+            <th>Cliente</th>
+            <th>Total</th>
+            <th>Acciones</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="item : ${facturas}">
+            <td th:text="${item.idFactura}"></td>
+            <td th:text="${item.numeroFactura}"></td>
+            <td th:text="${item.fecha}"></td>
+            <td th:text="${item.cliente}"></td>
+            <td th:text="${item.total}"></td>
+            <td>
+                <a th:href="@{/facturas/details/{id}(id=${item.idFactura})}" class="btn btn-outline-secondary">Detalles</a>
+                <a th:href="@{/facturas/{id}/pdf(id=${item.idFactura})}" class="btn btn-outline-danger">PDF</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <nav aria-label="Paginacion">
+        <ul class="pagination">
+            <li class="page-item" th:each="pageNumber : ${pageNumbers}">
+                <a class="page-link" th:href="@{|/facturas?page=${pageNumber}|}" th:text="${pageNumber}"></a>
+            </li>
+        </ul>
+    </nav>
+</div>
+</html>

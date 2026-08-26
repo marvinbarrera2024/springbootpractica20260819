@@ -17,7 +17,9 @@
 
     <h1>Listado de productos</h1>
     <a th:href="@{/productos/create}" class="btn btn-outline-primary">Nuevo producto</a>
-    <form th:action="@{/productos}" method="get" class="row g-2 my-3">
+    <form th:action="@{/productos}" method="get" class="row g-2 my-3"
+          th:hx-get="@{/productos/buscar}" hx-target="#tabla-productos"
+          hx-trigger="input changed delay:300ms" hx-swap="outerHTML">
         <div class="col-md-6">
             <label for="nombre" class="visually-hidden">Nombre</label>
             <input type="text" class="form-control" id="nombre" name="nombre" th:value="${nombre}" placeholder="Buscar por nombre">
@@ -30,41 +32,44 @@
         </div>
     </form>
 
-    <table class="table table-striped">
-        <thead>
-        <tr>
-            <th>ID</th>
-            <th>Marca</th>
-            <th>Nombre</th>
-            <th>Codigo de barras</th>
-            <th>Precio</th>
-            <th>Stock</th>
-            <th>Acciones</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr th:each="item : ${productos}">
-            <td th:text="${item.idProducto}"></td>
-            <td th:text="${item.marca.nombre}"></td>
-            <td th:text="${item.nombre}"></td>
-            <td th:text="${item.codigoBarras}"></td>
-            <td th:text="${item.precio}"></td>
-            <td th:text="${item.stock}"></td>
-            <td>
-                <a th:href="@{/productos/details/{id}(id=${item.idProducto})}" class="btn btn-outline-secondary">Detalles</a>
-                <a th:href="@{/productos/edit/{id}(id=${item.idProducto})}" class="btn btn-outline-info">Editar</a>
-                <a th:href="@{/productos/remove/{id}(id=${item.idProducto})}" class="btn btn-outline-danger">Eliminar</a>
-            </td>
-        </tr>
-        </tbody>
-    </table>
+    <div id="tabla-productos" th:fragment="tablaProductos">
+        <table class="table table-striped">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Marca</th>
+                <th>Nombre</th>
+                <th>Codigo de barras</th>
+                <th>Precio</th>
+                <th>Stock</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${productos}">
+                <td th:text="${item.idProducto}"></td>
+                <td th:text="${item.marca.nombre}"></td>
+                <td th:text="${item.nombre}"></td>
+                <td th:text="${item.codigoBarras}"></td>
+                <td th:text="${item.precio}"></td>
+                <td th:text="${item.stock}"></td>
+                <td>
+                    <a th:href="@{/productos/details/{id}(id=${item.idProducto})}" class="btn btn-outline-secondary">Detalles</a>
+                    <a th:href="@{/productos/edit/{id}(id=${item.idProducto})}" class="btn btn-outline-info">Editar</a>
+                    <a th:href="@{/productos/remove/{id}(id=${item.idProducto})}" class="btn btn-outline-danger">Eliminar</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
 
-    <nav aria-label="Paginacion">
-        <ul class="pagination">
-            <li class="page-item" th:each="pageNumber : ${pageNumbers}">
-                <a class="page-link" th:href="@{|/productos?page=${pageNumber}&nombre=${nombre}|}" th:text="${pageNumber}"></a>
-            </li>
-        </ul>
-    </nav>
+        <nav aria-label="Paginacion">
+            <ul class="pagination">
+                <li class="page-item" th:each="pageNumber : ${pageNumbers}">
+                    <a class="page-link" th:href="@{|/productos?page=${pageNumber}&nombre=${nombre}|}" th:text="${pageNumber}"></a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
 </div>
 </html>

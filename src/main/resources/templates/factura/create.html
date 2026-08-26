@@ -1,0 +1,124 @@
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="/layouts/_mainLayout">
+
+<div layout:fragment="content">
+    <h1>Crear nueva factura</h1>
+    <form th:action="@{/facturas/save}" th:object="${factura}" method="post">
+        <div class="row">
+            <div class="col-md-4 form-group mb-3">
+                <label for="numeroFactura">Número de factura</label>
+                <input type="text" class="form-control" th:field="*{numeroFactura}" id="numeroFactura" maxlength="50" required>
+                <div class="text-danger" th:if="${#fields.hasErrors('numeroFactura')}" th:errors="*{numeroFactura}"></div>
+            </div>
+            <div class="col-md-4 form-group mb-3">
+                <label for="fecha">Fecha</label>
+                <input type="date" class="form-control" th:field="*{fecha}" id="fecha" required>
+                <div class="text-danger" th:if="${#fields.hasErrors('fecha')}" th:errors="*{fecha}"></div>
+            </div>
+            <div class="col-md-4 form-group mb-3">
+                <label for="cliente">Cliente</label>
+                <input type="text" class="form-control" th:field="*{cliente}" id="cliente" maxlength="150" required>
+                <div class="text-danger" th:if="${#fields.hasErrors('cliente')}" th:errors="*{cliente}"></div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="h4 mb-0">Detalle de factura</h2>
+            <button type="button" class="btn btn-outline-primary"
+                    th:hx-get="@{/facturas/detalles/nuevo}"
+                    hx-target="#detalles"
+                    hx-swap="beforeend"
+                    hx-vals='js:{indice: document.querySelectorAll("#detalles .detalle-row").length}'>
+                Agregar producto
+            </button>
+        </div>
+
+        <div id="detalles">
+            <div class="row g-2 align-items-end detalle-row mb-3" th:each="detalle, iter : *{detalles}">
+                <input type="hidden" class="producto-id" th:field="*{detalles[__${iter.index}__].producto}">
+                <div class="col-md-4 position-relative">
+                    <label th:for="|producto-busqueda-${iter.index}|">Producto</label>
+                    <input type="search" class="form-control producto-busqueda"
+                           th:id="|producto-busqueda-${iter.index}|"
+                              name="nombre"
+                           placeholder="Buscar por nombre..." autocomplete="off"
+                           th:hx-get="@{/facturas/productos/buscar}"
+                           hx-trigger="keyup changed delay:300ms"
+                           hx-target="next .sugerencias" hx-swap="innerHTML"
+                           th:hx-vals="|js:{indice: ${iter.index}}|" required>
+                    <div class="sugerencias list-group position-absolute w-100"></div>
+                    <small class="producto-seleccionado text-success"></small>
+                </div>
+                <div class="col-md-2">
+                    <label th:for="|detalle-${iter.index}-cantidad|">Cantidad</label>
+                    <input type="number" class="form-control cantidad-input" min="0.01" step="0.01"
+                           th:field="*{detalles[__${iter.index}__].cantidad}"
+                           th:id="|detalle-${iter.index}-cantidad|" required>
+                </div>
+                <div class="col-md-2">
+                    <label th:for="|detalle-${iter.index}-precio|">Precio unitario</label>
+                    <input type="number" class="form-control precio-input" min="0" step="0.01"
+                           th:field="*{detalles[__${iter.index}__].precioUnitario}"
+                           th:id="|detalle-${iter.index}-precio|" required>
+                </div>
+                <div class="col-md-2">
+                    <label>Subtotal</label>
+                    <input type="text" class="form-control subtotal-input" th:value="${detalle.subtotal}" readonly>
+                </div>
+                <div class="col-md-2">
+                    <button type="button" class="btn btn-outline-danger w-100 eliminar-detalle">Eliminar</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-end mb-3">
+            <strong>Total: $<span id="totalFactura" th:text="${factura.total != null ? factura.total : '0.00'}">0.00</span></strong>
+        </div>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+        <a th:href="@{/facturas}" class="btn btn-secondary">Regresar</a>
+    </form>
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+    <script>
+        function actualizarTotales() {
+            let total = 0;
+            document.querySelectorAll('#detalles .detalle-row').forEach(function (fila) {
+                const cantidad = parseFloat(fila.querySelector('.cantidad-input')?.value) || 0;
+                const precio = parseFloat(fila.querySelector('.precio-input')?.value) || 0;
+                const subtotal = cantidad * precio;
+                fila.querySelector('.subtotal-input').value = subtotal.toFixed(2);
+                total += subtotal;
+            });
+            document.getElementById('totalFactura').textContent = total.toFixed(2);
+        }
+
+        function seleccionarProducto(elemento) {
+            const fila = elemento.closest('.detalle-row');
+            fila.querySelector('.producto-id').value = elemento.dataset.id;
+            fila.querySelector('.producto-busqueda').value = elemento.dataset.nombre;
+            fila.querySelector('.producto-seleccionado').textContent = 'Producto seleccionado';
+            fila.querySelector('.precio-input').value = elemento.dataset.precio;
+            fila.querySelector('.sugerencias').innerHTML = '';
+            actualizarTotales();
+        }
+
+        document.addEventListener('input', function (event) {
+            if (event.target.matches('.cantidad-input, .precio-input')) actualizarTotales();
+        });
+        document.addEventListener('change', function (event) {
+            if (event.target.matches('.producto-busqueda')) {
+                event.target.closest('.detalle-row').querySelector('.producto-id').value = '';
+            }
+        });
+        document.addEventListener('click', function (event) {
+            if (event.target.closest('.eliminar-detalle')) {
+                event.target.closest('.detalle-row').remove();
+                actualizarTotales();
+            }
+        });
+        document.body.addEventListener('htmx:afterSwap', actualizarTotales);
+        actualizarTotales();
+    </script>
+</div>
+</html>

@@ -51,6 +51,18 @@ public class ProductoController {
         return "producto/index";
     }
 
+    @GetMapping("/buscar")
+    public String buscar(@RequestParam("nombre") String nombre,
+                         @RequestParam("size") Optional<Integer> size,
+                         Model model) {
+        Pageable pageable = PageRequest.of(0, size.orElse(10));
+        Page<Producto> productos = productoService.buscarPorNombre(nombre.trim(), pageable);
+        model.addAttribute("productos", productos);
+        model.addAttribute("nombre", nombre.trim());
+        agregarNumerosDePagina(model, productos);
+        return "producto/index :: tablaProductos";
+    }
+
     @GetMapping("/create")
     public String create(Producto producto, Model model) {
         model.addAttribute("marcas", marcaService.obtenerTodos());

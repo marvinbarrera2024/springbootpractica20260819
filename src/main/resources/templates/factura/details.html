@@ -1,0 +1,43 @@
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="/layouts/_mainLayout">
+
+<div layout:fragment="content">
+    <h1>Detalles de la factura</h1>
+    <hr>
+    <dl class="row">
+        <dt class="col-sm-2">ID</dt>
+        <dd class="col-sm-10" th:text="${factura.idFactura}"></dd>
+        <dt class="col-sm-2">Número de factura</dt>
+        <dd class="col-sm-10" th:text="${factura.numeroFactura}"></dd>
+        <dt class="col-sm-2">Fecha</dt>
+        <dd class="col-sm-10" th:text="${factura.fecha}"></dd>
+        <dt class="col-sm-2">Cliente</dt>
+        <dd class="col-sm-10" th:text="${factura.cliente}"></dd>
+    </dl>
+
+    <h2 class="h4">Líneas de detalle</h2>
+    <table class="table table-striped">
+        <thead>
+        <tr>
+            <th>Producto</th>
+            <th>Cantidad</th>
+            <th>Precio unitario</th>
+            <th>Subtotal</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="detalle : ${factura.detalles}">
+            <td th:text="${detalle.producto.nombre}"></td>
+            <td th:text="${detalle.cantidad}"></td>
+            <td th:text="${detalle.precioUnitario}"></td>
+            <td th:text="${detalle.subtotal}"></td>
+        </tr>
+        </tbody>
+    </table>
+    <p class="text-end"><strong>Total: $<span th:text="${factura.total}"></span></strong></p>
+    <a th:href="@{/facturas/{id}/pdf(id=${factura.idFactura})}" class="btn btn-outline-danger">Descargar PDF</a>
+    <a th:href="@{/facturas}" class="btn btn-secondary">Regresar</a>
+</div>
+</html>

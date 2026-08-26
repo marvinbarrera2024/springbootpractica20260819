@@ -1,0 +1,49 @@
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<div th:fragment="detalle" class="row g-2 align-items-end detalle-row mb-3">
+    <input type="hidden" class="producto-id" th:name="|detalles[${indice}].producto|">
+    <div class="col-md-4 position-relative">
+        <label th:for="|producto-busqueda-${indice}|">Producto</label>
+        <input type="search" class="form-control producto-busqueda"
+             th:id="|producto-busqueda-${indice}|" name="nombre"
+             placeholder="Buscar por nombre..." autocomplete="off"
+               th:hx-get="@{/facturas/productos/buscar}"
+               hx-trigger="keyup changed delay:300ms"
+               hx-target="next .sugerencias" hx-swap="innerHTML"
+               th:hx-vals="|js:{indice: ${indice}}|" required>
+        <div class="sugerencias list-group position-absolute w-100"></div>
+        <small class="producto-seleccionado text-success"></small>
+    </div>
+    <div class="col-md-2">
+        <label th:for="|detalle-${indice}-cantidad|">Cantidad</label>
+        <input type="number" class="form-control cantidad-input"
+               th:name="|detalles[${indice}].cantidad|" th:id="|detalle-${indice}-cantidad|"
+               min="0.01" step="0.01" required>
+    </div>
+    <div class="col-md-2">
+        <label th:for="|detalle-${indice}-precio|">Precio unitario</label>
+        <input type="number" class="form-control precio-input"
+               th:name="|detalles[${indice}].precioUnitario|" th:id="|detalle-${indice}-precio|"
+               min="0" step="0.01" required>
+    </div>
+    <div class="col-md-2">
+        <label>Subtotal</label>
+        <input type="text" class="form-control subtotal-input" value="0.00" readonly>
+    </div>
+    <div class="col-md-2">
+        <button type="button" class="btn btn-outline-danger w-100 eliminar-detalle" title="Eliminar línea">
+            <i class="fas fa-trash"></i>
+        </button>
+    </div>
+</div>
+
+<div th:fragment="sugerencias">
+    <button type="button" class="list-group-item list-group-item-action"
+            th:each="producto : ${productos}"
+            th:attr="data-id=${producto.idProducto},data-nombre=${producto.nombre},data-precio=${producto.precio}"
+            onclick="seleccionarProducto(this)">
+        <span th:text="${producto.nombre}"></span>
+        <small class="text-muted float-end" th:text="'$' + ${producto.precio}"></small>
+    </button>
+    
+</div>
+</html>

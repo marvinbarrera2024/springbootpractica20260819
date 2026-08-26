@@ -3,6 +3,7 @@ package org.esfe.servicios.implementaciones;
 import org.esfe.modelos.Producto;
 import org.esfe.repositorios.IProductoRepository;
 import org.esfe.servicios.interfaces.IProductoService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -12,11 +13,8 @@ import java.util.Optional;
 
 @Service
 public class ProductoService implements IProductoService {
+    @Autowired 
     private IProductoRepository productoRepository;
-
-    public ProductoService(IProductoRepository productoRepository) {
-        this.productoRepository = productoRepository;
-    }
 
     @Override
     public Page<Producto> buscarTodosPaginados(Pageable pageable) {
